@@ -1,0 +1,1 @@
+// TODO: stdio JSON-RPC loop exposing tools (list_ideas, list_plugins, test_plugin, etc.)

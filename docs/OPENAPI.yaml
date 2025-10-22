@@ -1,0 +1,45 @@
+openapi: 3.0.3
+info:
+  title: AI-Moderated Brainstorm Board API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8787
+paths:
+  /boards:
+    post:
+      summary: Create board
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { name: { type: string } }, required: [name] } } } }
+      responses: { '200': { description: OK } }
+  /boards/{boardId}:
+    get:
+      summary: Get board
+      parameters: [{ in: path, name: boardId, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK }, '404': { description: Not found } }
+  /boards/{boardId}/ideas:
+    get:
+      summary: List ideas
+      parameters: [{ in: path, name: boardId, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create idea
+      parameters: [{ in: path, name: boardId, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { content: { type: string }, tags: { type: array, items: { type: string } } }, required: [content] } } } }
+      responses: { '200': { description: OK } }
+  /ideas/{id}/vote:
+    post:
+      summary: Vote on idea
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { voter: { type: string }, weight: { type: integer } }, required: [voter] } } } }
+      responses: { '200': { description: OK } }
+  /boards/{boardId}/ai/refresh:
+    post:
+      summary: Run AI clustering/scoring/overlap
+      parameters: [{ in: path, name: boardId, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK } }
+  /boards/{boardId}/events:
+    get:
+      summary: Poll events
+      parameters:
+        - { in: path, name: boardId, required: true, schema: { type: string } }
+        - { in: query, name: afterId, required: false, schema: { type: integer } }
+      responses: { '200': { description: OK } }

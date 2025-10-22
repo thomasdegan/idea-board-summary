@@ -1,0 +1,23 @@
+{
+  "name": "idea-board-summary",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "concurrently -k \"pnpm --filter api dev\" \"pnpm --filter web dev\"",
+    "dev:api": "pnpm --filter api dev",
+    "dev:web": "pnpm --filter web dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "setup:db": "node scripts/setup-db.js",
+    "setup:db:api": "cd apps/api && node ../../scripts/setup-db-api.js",
+    "reset:db": "node scripts/reset-db.js",
+    "test:db": "node scripts/test-db-schema.js",
+    "test:api": "node scripts/test-setup.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "dotenv": "^16.4.5",
+    "pg": "^8.12.0"
+  }
+}

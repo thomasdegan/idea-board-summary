@@ -1,0 +1,36 @@
+# Cursor Rules — AI-Moderated Brainstorm Board
+
+## Mission
+Build a BlockNote-based collaborative brainstorming board with a headless Claude moderator that clusters ideas, detects overlaps, and ranks ideas by novelty/feasibility. Backend = Express + Postgres. Optional MCP tools (Path B) for Claude.
+
+## Architecture boundaries
+- apps/web: React + Vite + TypeScript, BlockNote as primary canvas. No secrets in the browser.
+- apps/api: Express, Zod validation, Postgres via pg Pool, Anthropic SDK server-side only.
+- routes → modules → data layering: routes are thin; logic lives in modules; SQL in data/repositories.
+- Optional MCP stdio entry wraps the same modules as tools.
+
+## Coding standards
+- TypeScript strict, ESM.
+- Zod for request validation; return JSON `{ error, detail?, code? }` on 4xx.
+- Prettier + ESLint; camelCase in TS, snake_case in SQL; no magic numbers.
+- Timeouts: 10s for outbound HTTP (Claude, plugin proxies).
+- Truncate persisted previews to 512 chars.
+- Repository interfaces defined in apps/api/src/data/repositories/*.ts must be respected; implementations use parameterized SQL via pg.
+
+## Features (MVP)
+- Boards, Ideas, Votes CRUD (limited).
+- `/boards/:boardId/ai/refresh` → headless Claude pass (clusters, scores, overlaps).
+- UI: left list (ideas + vote), center BlockNote digest, right AI panel (clusters/overlaps).
+- Realtime feel via polling `/boards/:id/events?afterId=...` (2s).
+
+## Security
+- Keys (.env): `DATABASE_URL`, `ANTHROPIC_API_KEY`, `PORT`, `CORS_ORIGIN`.
+- No API keys in client; CORS origin locked to dev host.
+- Rate-limit AI endpoints (basic in-memory).
+
+## Deliverables
+- Working `pnpm dev` runs API (8787) + Web (5173).
+- SQL migrations for boards/ideas/votes/clusters/overlaps/events.
+- Strict JSON outputs from AI endpoints for easy rendering.
+
+Do not drift from these rules without explicit instruction.
